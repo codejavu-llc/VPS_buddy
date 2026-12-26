@@ -12,6 +12,7 @@ pass() { printf 'ok - %s\n' "$1"; }
 fail() { printf 'not ok - %s\n' "$1"; ((failures += 1)); }
 
 refused_arch_path() (
+    local PATH
     local VPB_PACKAGE_MANAGER=pacman VPB_DRY_RUN=$1
     local VPB_ASSUME_YES=1 VPB_NON_INTERACTIVE=1
     shift
@@ -40,6 +41,7 @@ for dry in 0 1; do
 done
 
 unchanged_other_manager() (
+    local PATH
     VPB_PACKAGE_MANAGER=$1
     VPB_DISTRO_ID=ubuntu
     VPB_DRY_RUN=0
@@ -83,6 +85,7 @@ setup_definition=$(awk '/^vpb_setup\(\) \{/ {copy=1} copy {print} copy && /^}/ {
 eval "$setup_definition"
 
 skip_arch_packages() (
+    local PATH
     local VPB_ASSUME_YES=0 VPB_NON_INTERACTIVE=0
     export PATH=/nonexistent
     VPB_PACKAGE_MANAGER=pacman
