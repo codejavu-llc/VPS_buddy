@@ -12,12 +12,10 @@ pass() { printf 'ok - %s\n' "$1"; }
 fail() { printf 'not ok - %s\n' "$1"; ((failures += 1)); }
 
 refused_arch_path() (
-    VPB_PACKAGE_MANAGER=pacman
-    VPB_DRY_RUN=$1
-    VPB_ASSUME_YES=1
-    VPB_NON_INTERACTIVE=1
+    local VPB_PACKAGE_MANAGER=pacman VPB_DRY_RUN=$1
+    local VPB_ASSUME_YES=1 VPB_NON_INTERACTIVE=1
     shift
-    PATH=/nonexistent
+    export PATH=/nonexistent
     die() { printf '%s\n' "$*"; return 1; }
     run() { printf 'UNEXPECTED package command\n'; return 99; }
     section() { printf 'UNEXPECTED work before refusal\n'; return 99; }
@@ -45,7 +43,7 @@ unchanged_other_manager() (
     VPB_PACKAGE_MANAGER=$1
     VPB_DISTRO_ID=ubuntu
     VPB_DRY_RUN=0
-    PATH=/nonexistent
+    export PATH=/nonexistent
     calls=()
     section() { :; }
     info() { :; }
@@ -85,7 +83,8 @@ setup_definition=$(awk '/^vpb_setup\(\) \{/ {copy=1} copy {print} copy && /^}/ {
 eval "$setup_definition"
 
 skip_arch_packages() (
-    PATH=/nonexistent
+    local VPB_ASSUME_YES=0 VPB_NON_INTERACTIVE=0
+    export PATH=/nonexistent
     VPB_PACKAGE_MANAGER=pacman
     VPB_RECOMMENDED_PROFILE=advanced
     VPB_HARDWARE_CLASS=large
