@@ -85,6 +85,10 @@ else
     printf 'ok - state removes tool\n'
 fi
 
+if ! bash "$ROOT/tests/packages.sh"; then
+    ((failures += 1))
+fi
+
 if ((failures)); then
     printf '%s unit test(s) failed\n' "$failures" >&2
     exit 1

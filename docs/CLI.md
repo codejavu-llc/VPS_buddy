@@ -35,6 +35,12 @@ Example read-only preview:
 vpsbuddy setup --profile advanced --dry-run --yes
 ```
 
+### Arch Linux system dependencies
+
+Prepare a fully updated Arch system and its required dependencies through your normal maintenance process, then use `vpsbuddy setup --no-system-packages` with your selected options. Automatic Arch dependency and browser installation is refused, including when `--yes` is supplied.
+
+Required packages are `ca-certificates`, `curl`, `git`, `jq`, `tar`, `gzip`, `unzip`, `make`, `gcc`, `libpcap`, `pkgconf`, `python`, `tmux`, `ripgrep`, `bind`, and `nmap`. The `bug-hunter` and `advanced` profiles also use Chromium when a browser is needed; prepare it through the same maintenance process.
+
 ## Tool management
 
 ```bash

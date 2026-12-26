@@ -60,7 +60,8 @@ The [tool catalog](docs/TOOLS.md) and [architecture guide](docs/ARCHITECTURE.md)
 ## Supported systems
 
 - Ubuntu, Debian, and Kali
-- Fedora and Arch Linux
+- Fedora
+- Arch Linux with operator-managed system dependencies (see the [advanced command guide](docs/CLI.md#arch-linux-system-dependencies))
 - Alpine and openSUSE on a best-effort basis
 - AMD64 and ARM64
 
