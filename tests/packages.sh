@@ -7,16 +7,23 @@ set -Eeuo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=/dev/null
 source "$ROOT/lib/packages.sh"
+
+# Load only the real setup function definition; never source/execute the CLI's
+# initialization or dispatch. Every action below is a no-op or refusal mock.
+setup_definition=$(awk '/^vpb_setup\(\) \{/ {copy=1} copy {print} copy && /^}/ {exit}' "$ROOT/vpsbuddy")
+[[ "$setup_definition" == 'vpb_setup() {'* ]] || { printf 'Setup test boundary missing.\n' >&2; exit 1; }
+eval "$setup_definition"
+
+# Isolate the whole dedicated test process after read-only fixture loading.
+export PATH=/nonexistent
 failures=0
 pass() { printf 'ok - %s\n' "$1"; }
 fail() { printf 'not ok - %s\n' "$1"; ((failures += 1)); }
 
 refused_arch_path() (
-    local PATH
     local VPB_PACKAGE_MANAGER=pacman VPB_DRY_RUN=$1
     local VPB_ASSUME_YES=1 VPB_NON_INTERACTIVE=1
     shift
-    export PATH=/nonexistent
     die() { printf '%s\n' "$*"; return 1; }
     run() { printf 'UNEXPECTED package command\n'; return 99; }
     section() { printf 'UNEXPECTED work before refusal\n'; return 99; }
@@ -41,11 +48,9 @@ for dry in 0 1; do
 done
 
 unchanged_other_manager() (
-    local PATH
     VPB_PACKAGE_MANAGER=$1
     VPB_DISTRO_ID=ubuntu
     VPB_DRY_RUN=0
-    export PATH=/nonexistent
     calls=()
     section() { :; }
     info() { :; }
@@ -78,16 +83,9 @@ for manager in apt dnf apk zypper; do
     fi
 done
 
-# Load only the real setup function definition; never source/execute the CLI's
-# initialization or dispatch. Every action below is a no-op or refusal mock.
-setup_definition=$(awk '/^vpb_setup\(\) \{/ {copy=1} copy {print} copy && /^}/ {exit}' "$ROOT/vpsbuddy")
-[[ "$setup_definition" == 'vpb_setup() {'* ]] || { printf 'Setup test boundary missing.\n' >&2; exit 1; }
-eval "$setup_definition"
 
 skip_arch_packages() (
-    local PATH
     local VPB_ASSUME_YES=0 VPB_NON_INTERACTIVE=0
-    export PATH=/nonexistent
     VPB_PACKAGE_MANAGER=pacman
     VPB_RECOMMENDED_PROFILE=advanced
     VPB_HARDWARE_CLASS=large
