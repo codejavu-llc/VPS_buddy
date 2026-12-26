@@ -37,7 +37,7 @@ VPS Buddy only treats entries recorded in its state as managed. A command alread
 ## Trust boundaries
 
 1. The release installer downloads a release archive and its SHA-256 file before installation.
-2. The Go runtime comes from `go.dev` and is verified against the checksum in its official release metadata.
+2. An existing Go runtime is reused only at version 1.27.5 or newer. Otherwise the current stable runtime comes from `go.dev` and is verified against the checksum in its official release metadata. Use a current security patch of a supported Go release line.
 3. Go source dependencies are authenticated by the standard Go module checksum mechanism unless a user has overridden that environment.
 4. Official tool release binaries are selected for the detected architecture and checked against the publisher's SHA-256 manifest.
 5. Tool versions resolved from a mutable channel are recorded in `versions.lock` for auditability.

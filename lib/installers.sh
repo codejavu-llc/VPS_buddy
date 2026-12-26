@@ -4,7 +4,7 @@
 # Cross-module state is intentionally assigned here.
 # shellcheck disable=SC2034
 
-VPB_MIN_GO_VERSION=1.24.0
+VPB_MIN_GO_VERSION=1.27.5
 
 vpb_commit_binary() {
     local source=$1 name=$2 target_temp

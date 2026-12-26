@@ -4,6 +4,11 @@ VPS Buddy follows [Semantic Versioning](https://semver.org/). Dates use ISO 8601
 
 ## Unreleased
 
+### Changed
+
+- Raise the accepted Go runtime minimum from 1.24.0 to 1.27.5 before building managed Go tools.
+- Require operator-managed Arch system dependencies and `--no-system-packages` instead of automatic pacman dependency or browser installation.
+
 ## 3.0.0 - 2026-08-25
 
 ### Added

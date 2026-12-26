@@ -4,6 +4,13 @@
 # VPB_PIPX_CMD is consumed by the installer module.
 # shellcheck disable=SC2034
 
+vpb_require_automatic_package_support() {
+    if [[ "$VPB_PACKAGE_MANAGER" == pacman ]]; then
+        die "Automatic Arch package installation is disabled. Prepare a fully updated Arch system and required dependencies through your normal maintenance process, then rerun setup with --no-system-packages."
+        return 1
+    fi
+}
+
 vpb_privileged_prefix() {
     VPB_PRIVILEGED=()
     if (( EUID == 0 )); then
@@ -17,6 +24,7 @@ vpb_privileged_prefix() {
 }
 
 vpb_install_system_packages() {
+    vpb_require_automatic_package_support || return
     section "System dependencies"
     vpb_privileged_prefix
 
@@ -30,11 +38,6 @@ vpb_install_system_packages() {
         dnf)
             packages=(ca-certificates curl git jq tar gzip unzip make gcc glibc-devel libpcap-devel pkgconf-pkg-config python3 tmux ripgrep bind-utils nmap)
             command=("${VPB_PRIVILEGED[@]}" dnf install -y)
-            ;;
-        pacman)
-            packages=(ca-certificates curl git jq tar gzip unzip make gcc libpcap pkgconf python tmux ripgrep bind nmap)
-            run "${VPB_PRIVILEGED[@]}" pacman -Sy --noconfirm
-            command=("${VPB_PRIVILEGED[@]}" pacman -S --needed --noconfirm)
             ;;
         apk)
             packages=(ca-certificates coreutils curl git jq tar gzip unzip make gcc musl-dev libpcap-dev pkgconf python3 py3-pip tmux ripgrep bind-tools nmap)
@@ -54,6 +57,7 @@ vpb_install_system_packages() {
 vpb_install_profile_packages() {
     local profile=$1 browser_package=''
     [[ "$profile" == bug-hunter || "$profile" == advanced ]] || return 0
+    vpb_require_automatic_package_support || return
 
     case "$VPB_PACKAGE_MANAGER" in
         apt)
@@ -63,7 +67,7 @@ vpb_install_profile_packages() {
                 browser_package=chromium
             fi
             ;;
-        dnf|pacman|apk|zypper) browser_package=chromium ;;
+        dnf|apk|zypper) browser_package=chromium ;;
     esac
     [[ -n "$browser_package" ]] || return 0
 
@@ -76,7 +80,6 @@ vpb_install_profile_packages() {
     case "$VPB_PACKAGE_MANAGER" in
         apt) run "${VPB_PRIVILEGED[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$browser_package" ;;
         dnf) run "${VPB_PRIVILEGED[@]}" dnf install -y "$browser_package" ;;
-        pacman) run "${VPB_PRIVILEGED[@]}" pacman -S --needed --noconfirm "$browser_package" ;;
         apk) run "${VPB_PRIVILEGED[@]}" apk add --no-cache "$browser_package" ;;
         zypper) run "${VPB_PRIVILEGED[@]}" zypper --non-interactive install "$browser_package" ;;
     esac
